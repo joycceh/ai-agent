@@ -1,7 +1,9 @@
-# Calling openai API 
-
 from dotenv import load_dotenv
 from openai import OpenAI
+
+from news import get_news
+from datetime import date
+
 import json
 
 load_dotenv()
@@ -16,7 +18,7 @@ tools = [
             "name": "get_news",
             "strict": True,
             "description": (
-                "Get today's top tech news headlines. Returns headlines only, not full articles. "
+                "Get the latest tech news stories from the Guardian, with each story's title, link and article text. "
                 "Use this when the user asks about current or recent tech news. "
                 "Do not use it for general questions, such as explaining what a technology is."
             ),
@@ -35,16 +37,17 @@ tools = [
     },
 ]
 
-def get_news(limit):
-    return "1. Robot otter wins chess championship. 2. New phone battery lasts a year. 3. Laptop learns to make coffee."
-
 # Messages tracks the conversation so far because LLMs dont have memory 
 messages = [
     {
         "role": "system",
         "content": (
+            f"Today's date is {date.today()}. "
             "You summarise daily tech news for a beginner. "
             "Write 2-3 plain English sentences per story and include the link. "
+            "If the user asks for a number of stories, show exactly that many. "
+            "Otherwise, show every story the tool returns. "
+            "If there aren't enough stories, say so. "
             "Only use facts from your tools. If you can't read an article, say so."
         ),
     },
